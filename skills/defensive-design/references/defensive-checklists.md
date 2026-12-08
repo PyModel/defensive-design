@@ -7,7 +7,8 @@ item that does not apply is answered "not applicable because ..." and dropped.
 
 Related references own the rest: `architecture-adaptation.md` for execution models and
 ownership, `code-level-design.md` for function/type/module design, `failure-taxonomy.md`
-for classification, `secure-coding-overlay.md` for security-sensitive boundaries, and
+for classification, `reliability-audit.md` for exhaustive read-only codebase reliability
+audits, `secure-coding-overlay.md` for security-sensitive boundaries, and
 `verification-and-chaos.md` for failure-path tests, runtime signals and rollout gates.
 
 **Contents:** [Deadlines and Timeouts](#deadlines-and-timeouts) · [Retries](#retries) · [Circuit Breakers and Load Shedding](#circuit-breakers-and-load-shedding) · [Idempotency and Effect-Once Writes](#idempotency-and-effect-once-writes) · [Ambiguous Outcomes and Partial Success](#ambiguous-outcomes-and-partial-success) · [Concurrency and Shared State](#concurrency-and-shared-state) · [Capacity, Bounds, and Backpressure](#capacity-bounds-and-backpressure) · [Policy Limits](#policy-limits) · [Cancellation and Shutdown](#cancellation-and-shutdown) · [Errors and Degradation](#errors-and-degradation) · [Untrusted Input and Trust Boundaries](#untrusted-input-and-trust-boundaries) · [Caches](#caches) · [Queues, Workers, and Webhooks](#queues-workers-and-webhooks) · [Model, Tool, and Agent Boundaries](#model-tool-and-agent-boundaries) · [Observability](#observability) · [Local Computation, UI, and Platform Boundaries](#local-computation-ui-and-platform-boundaries)
@@ -17,7 +18,7 @@ for classification, `secure-coding-overlay.md` for security-sensitive boundaries
 - [ ] Does the operation have an overall deadline, set by the caller or inherited from one?
 - [ ] Is the remaining budget propagated to every downstream call, rather than each layer starting a fresh full-length timer?
 - [ ] Is elapsed time measured with the runtime's monotonic clock? Across hosts, is the deadline protocol's clock-skew behavior understood and the received budget clamped to local policy, without passing a process-local clock value as a portable timestamp?
-- [ ] Are connect, pool-acquisition, TLS handshake, read, and write bounded separately where the client supports it, or is it documented why the client cannot split them? (httpx, for example, shares one value between TCP connect and the TLS handshake.)
+- [ ] Are DNS resolution, connect, pool-acquisition, TLS handshake, response-header, read, and write bounded separately where the client supports it — never relying on bare/default clients with infinite timeouts — or is it documented why the client cannot split them? (httpx, for example, shares one value between TCP connect and the TLS handshake.)
 - [ ] When retries are justified, do per-attempt limits leave enough useful budget, without adding retries to operations that do not need them?
 - [ ] Are streaming and long-poll reads bounded by an idle timeout, not only a total timeout?
 - [ ] Do background, cleanup, and shutdown paths have their own bounded deadline instead of blocking forever?
@@ -109,9 +110,11 @@ them with one unexplained "transaction timeout" or apply a global value to every
 ## Capacity, Bounds, and Backpressure
 
 - [ ] Are queues, channels, buffers, and pools bounded, with a defined behavior on full: block with timeout, reject, shed, or spill?
+- [ ] Are outbound HTTP/RPC transports reused as shared singletons with explicit connection pooling, keep-alive, idle-connection, and max-connections-per-host limits rather than instantiating a fresh client per request?
 - [ ] Are payload size, result-set size, batch size, page count, and fan-out width bounded?
 - [ ] Is recursion depth bounded, and is unbounded recursion converted to iteration where it can be driven by input?
 - [ ] Is memory bounded for streaming, buffering, and accumulation paths, rather than reading an entire response into memory?
+- [ ] Are resource leaks prevented on every exit path — closing HTTP response bodies and streams, capping goroutine/thread/task spawning, and avoiding file-descriptor or socket exhaustion?
 - [ ] Is the age of the oldest useful work bounded, not only queue depth? Depth can look healthy while nothing queued is still worth processing.
 - [ ] Is an obsolete or expired attempt stopped only when the contract permits expiry, while committed or ambiguous effects and durable business obligations remain tracked for reconciliation or transfer to a valid owner?
 - [ ] Is backpressure applied before saturation, with deliberate rejection, deferral, sampling, or shedding?
@@ -119,7 +122,8 @@ them with one unexplained "transaction timeout" or apply a global value to every
 - [ ] Can the fallback or failover target absorb the traffic that would be redirected to it?
 - [ ] For each recovery mechanism — retry, replay, failover, cache rebuild, backlog drain, autoscaling — does it add work to an already-failing system, and what bounds that work? Overload can sustain itself after its original trigger is gone.
 - [ ] Under sustained overload, is there a path that reduces optional work, stops retries, and sheds stale requests, rather than only queueing harder?
-- [ ] Are expensive tenants, hot keys, and bulk/background work isolated enough to protect critical paths, with bounded fairness and capacity reserved for essential recovery where needed?
+- [ ] Is bulkhead isolation applied where needed — isolating connection pools, worker queues, and concurrency semaphores per external provider, tenant, hot key, or bulk workload — so one slow vendor or noisy tenant cannot starve unrelated critical paths, with capacity reserved for essential recovery?
+- [ ] Are calls to rate-limited external APIs shaped locally with client-side outbound rate limiting or throttling (concurrency caps, token or leaky buckets) before hitting vendor 429 bans?
 - [ ] Are autoscaling and worker limits constrained by downstream connection pools, quotas, partitions and cost, rather than increasing callers into a fixed bottleneck?
 
 ## Policy Limits
@@ -146,10 +150,11 @@ them with one unexplained "transaction timeout" or apply a global value to every
 - [ ] Is there any path that returns ordinary success after an unhandled internal failure?
 - [ ] For each broad catch: does it classify, record, convert, compensate, degrade, or re-raise? A broad catch that only continues is a defect.
 - [ ] Can a background task, callback or detached job fail without any owner observing it?
+- [ ] Is panic/crash isolation enforced at worker, goroutine/thread, and request-handler boundaries so a crash recovers cleanly without taking down unrelated work or leaving shared locks wedged?
 - [ ] For each fallback: does it preserve the same authorization, tenancy, privacy, and integrity constraints as the primary path?
 - [ ] Is the fallback bounded, explicitly labelled in the result, observable in telemetry, tested, and recoverable?
 - [ ] Is degraded output kept out of caches, or cached under distinct semantics with conservative expiry and explicit metadata?
-- [ ] Can degraded or stale output reach a privileged, irreversible, or financial decision? If so, that path fails closed instead.
+- [ ] Is the fail-closed versus fail-open posture explicit: do security, authorization, tenancy, billing, compliance, and irreversible boundaries fail closed on error (never accepting degraded or stale output), while only non-critical enrichment fails open intentionally?
 
 ## Untrusted Input and Trust Boundaries
 
@@ -179,9 +184,9 @@ network request, model, or tool, also apply the [secure coding overlay](secure-c
 - [ ] Is the consumer safe against redelivery — deduplication, idempotent effect, or a transactional inbox?
 - [ ] Are visibility timeout or lease duration longer than realistic processing time, and is the lease extended for long work?
 - [ ] Are processing attempts and elapsed work bounded, with exhaustion routed to a bounded, monitored quarantine or explicit terminal result? For durable obligations, is there an accountable reconciliation owner, retention policy and replay procedure instead of silent deletion?
-- [ ] Is poison-message handling defined, so one bad payload cannot stall the partition or the worker pool?
+- [ ] Is poison-pill handling defined for malformed queue messages, webhook payloads, and unparseable database rows, so one bad record cannot stall a partition or loop a worker infinitely?
 - [ ] Where ordering matters, is it actually guaranteed by the transport and preserved by the consumer's concurrency model?
-- [ ] Are event identity, entity version and ordering scope distinct, with gap, late-arrival and replay behavior defined? Replaying a quarantine must retain deduplication identity and revalidate the current execution policy.
+- [ ] Are event identity, entity version and ordering scope distinct, with gap, late-arrival, out-of-order and resurrected-event behavior (such as an update or capture arriving before create, or a stale update arriving after delete) and replay rules defined? Replaying a quarantine must retain deduplication identity and revalidate the current execution policy.
 - [ ] Is the raw webhook body preserved, with any verification key selected only from trusted routing context or a strictly validated key id, before payload fields are trusted or any side effect occurs?
 - [ ] Is webhook delivery deduplicated using the provider contract, with signature, replay-window and timestamp rules where that protocol provides them?
 - [ ] Does the webhook endpoint respond within the provider's timeout, deferring slow work to a durable queue?
@@ -201,11 +206,11 @@ network request, model, or tool, also apply the [secure coding overlay](secure-c
 
 ## Observability
 
-- [ ] Do logs carry enough approved opaque correlation context (request, operation, attempt) to reconstruct a failure without exposing tenant or subject data by default?
+- [ ] Are approved opaque correlation IDs and trace contexts (request, operation, attempt) propagated across outbound headers, async queues, and retry attempts so failures can be reconstructed end-to-end without exposing tenant or subject data by default?
 - [ ] Are secrets, credentials, tokens, personal data, raw URLs, prompts, idempotency keys, and payload bodies excluded or explicitly redacted from logs, traces, and error messages?
 - [ ] Are untrusted log values sanitized against control-character and line-forging injection?
 - [ ] Is metric cardinality bounded — no unbounded identifiers as label values?
-- [ ] Are degradation, fallback, shed, retry-exhaustion, breaker-open, and dead-letter events all countable?
+- [ ] Are retry counts, retry-exhaustion, circuit-breaker state, dead-letter depth, degradation, fallback, load-shedding events, and tail latency (p95/p99) all measured and observable?
 - [ ] Are privileged and irreversible effects audited where policy requires it, with append-only semantics?
 - [ ] Does readiness reflect the ability to serve safely, and liveness avoid restarting a healthy process during a dependency outage?
 - [ ] Can telemetry failure block, exhaust resources or hide a required audit? Bound exporter buffers and decide explicitly which audit writes are part of a critical transaction versus best-effort diagnostics.

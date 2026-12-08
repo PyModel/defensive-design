@@ -2,6 +2,9 @@
 
 Use only the sections material to this task. Fill them with actual evidence; this is
 an optional output aid, not an executable configuration or mandatory reporting format.
+For exhaustive read-only codebase reliability audits, use the four-section boundary
+inventory, coverage matrix, P0–P3 findings, and remediation roadmap format in
+[reliability audit](../references/reliability-audit.md).
 
 ## Scope and contract
 
@@ -31,10 +34,10 @@ Use for a significant design/change; a small fix can answer these in a few sente
 
 Severity is the consequence if triggered; state likelihood separately.
 
-- **Critical:** authority, safety, irreversible loss or cross-tenant exposure. Blocks release.
-- **High:** wrong result or durable inconsistency on a plausible trigger.
-- **Medium:** degraded behavior with a bounded, recoverable effect.
-- **Low:** hardening or clarity; no current contract violation.
+- **P0 Critical:** authority, safety, irreversible loss or cross-tenant exposure. Blocks release.
+- **P1 High:** wrong result or durable inconsistency on a plausible trigger.
+- **P2 Medium:** degraded behavior with a bounded, recoverable effect.
+- **P3 Low:** hardening or clarity; no current contract violation.
 
 Describe rejected alternatives and why they add cost without preserving an additional
 needed invariant. Keep confidence separate from executed evidence.

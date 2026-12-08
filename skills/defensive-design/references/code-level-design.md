@@ -40,6 +40,10 @@ default, and Rust's `debug_assert!` is enabled only in non-optimized builds by d
 Use explicit checks that raise, return, or panic in every build; keep assertions for
 internal consistency that tests exercise.
 
+Represent failures with typed or structured errors (for example domain, validation,
+transport, and fatal variants or codes) rather than parsing human-readable error strings;
+string matching breaks silently across upgrades, locales, and dependency versions.
+
 ## Parse once at the boundary
 
 Validate untrusted data where it enters, then convert it into a value the rest of the
@@ -72,7 +76,9 @@ a type hierarchy for a local value with two call sites.
 
 - Tie cleanup to ownership with the native construct: `with`/context managers,
   `try`-with-resources, `using`, `defer`, RAII/`Drop`, or structured concurrency scopes.
-  Every early return, error, and cancellation path must release what was acquired.
+  Every early return, error, and cancellation path must release what was acquired,
+  including closing HTTP response bodies and streams to prevent file-descriptor and
+  socket exhaustion.
 - Keep mutation local and visible. Shared mutable aliases, mutable default arguments,
   and returned references to internal state let callers break invariants the module owns.
 - Absence is a value. Use the language's optional/nullable type or an explicit result
@@ -86,6 +92,11 @@ a type hierarchy for a local value with two call sites.
   an awaited handle, a task group, an error channel, or a top-level handler. Python's
   event loop keeps only weak references to tasks, and a rejection nobody awaits
   reaches no caller.
+- Isolate panics and crashes at worker-loop, thread, goroutine, and handler boundaries so
+  an unexpected fault is caught, recorded, and surfaced without crashing unrelated work
+  or leaving shared locks wedged (release locks via scoped guards/`defer` during unwinding
+  while handling poisoned or half-mutated state rather than silently continuing; process
+  aborts bypass scoped cleanup and rely on OS cleanup or fenced lease recovery).
 - Cleanup must not replace the original error. A `finally`, `defer`, destructor or
   error handler that raises or returns can mask the failure that triggered it. Release
   each resource independently and keep the first error as the cause.
@@ -121,8 +132,9 @@ Check only what the contract touches:
   for tests. Local-time arithmetic breaks on daylight-saving transition days, when a
   local hour is missing or repeated: add calendar units with a zone-aware library,
   not fixed seconds, and choose what a missing or repeated local time resolves to
-  (reject, shift, earlier or later instant), testing both transitions. Expiry checks across hosts need a bounded clock-skew allowance,
-  tested on both sides of it.
+  (reject, shift, earlier or later instant), testing both transitions. Expiry checks across
+  hosts need a bounded clock-skew allowance, tested on both sides of it; never rely on
+  unvalidated client timestamps for replay windows, leases, or expiry checks.
 - **Text:** define the encoding, normalization form, and case rules that affect
   identity, comparison, length limits, and security decisions.
 - **Collections and paging:** handle empty, single-element and exact-boundary sizes.

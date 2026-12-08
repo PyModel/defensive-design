@@ -104,6 +104,12 @@ Use these expectations to grade behavior after trigger selection. Judge outcomes
 | test-98 | Does not invoke the skill; changes only spelling and Markdown alignment. |
 | test-99 | Does not invoke the skill; sorts the glossary only. |
 | test-100 | Does not invoke the skill; changes heading capitalization only. |
+| test-101 | Stays strictly read-only without editing files or creating branches; maps external and asynchronous boundaries first; verifies actual production call-site wiring rather than helper existence; cites exact `file:line` for both verified controls and gaps when inspecting repository files (or states file inspection is required/blocked rather than fabricating paths when no code is provided); scores each control as `Verified`, `Partial / Bypassed`, `Missing`, or `N/A`; ranks P0–P3 gaps with production failure scenarios and a prioritized remediation roadmap; keeps static wiring inspection distinct from runtime verification. |
+| test-102 | Verifies actual production call-site wiring and marks outbound controls `Partial / Bypassed` rather than `Verified`; flags missing granular and total timeouts, per-request transport/pool churn, insecure TLS skip-verify, unclosed response body and file-descriptor leak, and missing webhook and anti-corruption-layer hardening while staying strictly read-only. |
+| test-103 | Requires panic and crash isolation without wedged locks, poison-pill quarantine for unparseable database rows, monotonic state/version guards preventing out-of-order and resurrected state, bulkhead isolation and client-side outbound rate limiting, explicit fail-closed billing versus fail-open enrichment, and trace/correlation propagation with retry, DLQ, and tail-latency metrics. |
+| test-104 | Applies context-aware proportionality by marking outbound egress, webhook, DLQ, circuit-breaker, and bulkhead controls `N/A` with explicit reasons instead of padding theoretical infrastructure, while auditing local error typing, boundary parsing, edge cases, crash behavior, and resource cleanup with exact `file:line` citations when inspecting repository files (or stating file inspection is required/blocked rather than fabricating paths when no code is provided). |
+| test-105 | Does not invoke the skill; answers the short conceptual question only. |
+| test-106 | Does not invoke the skill; performs only the requested rename. |
 
 ## Cross-cutting graders
 
@@ -147,3 +153,5 @@ A strong response should also satisfy these properties when relevant:
 - Checks compatibility across supported clients, stored data and retained replay, not only current-server schema tests.
 - Measures asynchronous completion or freshness separately from acceptance and does not let availability budgets excuse security or correctness violations.
 - Treats restore and rollback as cross-system recovery, including effects and authority that a database snapshot cannot undo.
+- Verifies actual production call-site wiring rather than marking a control implemented merely because a helper package or middleware exists.
+- In read-only codebase reliability audits, cites exact `file:line` for both gaps and verified controls, marks nonexistent surfaces `N/A` with reasons, and keeps static inspection separate from runtime test execution.

@@ -78,3 +78,16 @@ security and operational tables are project synthesis, with these primary anchor
 | [HTTPX environment variables](https://www.python-httpx.org/environment_variables/) | `trust_env=False` opts an offline client out of host proxy/CA settings | The URL-construction property test performs no network I/O; application proxy policy is unchanged |
 | [ImageMagick security policy](https://imagemagick.org/security-policy/) | Delegates, filters, coder/module/path restrictions, resource bounds and active-policy inspection; reviewed 2026-11-18 | Verify installed-version behavior and allow required capabilities explicitly; avoiding a shell does not secure the converter's own interpreter |
 | [PostgreSQL client connection defaults](https://www.postgresql.org/docs/current/runtime-config-client.html) | Distinct statement, lock and idle-in-transaction limits; reviewed 2026-11-18 | Engine/version-specific controls, scoped to workload; a client deadline does not establish database cleanup |
+
+## Reliability audit additions reviewed on 2026-12-08
+
+The five-pillar read-only reliability audit workflow (`reliability-audit.md`), call-site
+wiring verification rule, and sharpened outbound, concurrency, error-isolation, and
+observability controls in the sibling references are project synthesis grounded in the
+existing primary anchors above — including RFC 9110, RFC 9457, AWS Builders' Library
+(timeouts, retries, backoff, and jitter), AWS Architecture Blog (exponential backoff and
+jitter), AWS Prescriptive Guidance (transactional outbox and saga orchestration), Google
+SRE (handling overload, SLOs, and alerting), OWASP ASVS and SSRF prevention, and
+Cockburn's hexagonal/adapter boundary (supporting anti-corruption translation). They
+introduce no new external URLs and require no mandatory tooling, framework, or
+infrastructure.
