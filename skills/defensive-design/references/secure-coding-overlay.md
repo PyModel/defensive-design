@@ -51,7 +51,7 @@ canonical value, then use the safe API required by the destination.
 | OS command or CLI | Avoid a shell and use a fixed executable/argument vector, but also reject option-like, response-file, pseudo-protocol, and tool-language input; use `--` where supported, canonical confined paths, least privilege, resource limits, and sandboxing for hostile formats |
 | Template, expression, regex, or policy engine | Keep untrusted data out of executable syntax; constrain features, input size, and evaluation time |
 | Filesystem or archive | Anchor every read, write, rename, and delete to a trusted directory with race-resistant platform APIs and no-follow semantics; reject traversal/links, use conservative permissions, and bound extraction |
-| Outbound URL | Allow approved schemes, destinations, and ports; validate every address the client may use, bind checks to the actual connection, and reject or revalidate redirects; preserve Host/SNI and certificate verification and block local, link-local, metadata, and private targets except narrowly authorized dependencies |
+| Outbound URL | Allow approved schemes, destinations, and ports; validate every address the client may use, bind checks to the actual connection, and reject or revalidate redirects; preserve Host/SNI and strict TLS/mTLS certificate verification (forbid insecure skip-verify flags in production paths and configs) and block local, link-local, metadata, and private targets except narrowly authorized dependencies |
 | Parser or deserializer | Use data-only formats and safe modes; bound bytes, nesting, objects, expansion, and time; never instantiate arbitrary types from input |
 | Browser, model, or agent tool | Treat content as data, not authority; revalidate schema and permission at execution; bind approval to exact resolved arguments |
 
@@ -106,10 +106,15 @@ count. An application URL filter is not evidence of network-layer isolation.
   If database row policies add protection, test with the application's actual role and
   pooled-connection context; privileged bypass or leaked tenant context defeats them.
 
-For signed webhooks, preserve the raw bytes. Select a verification key only through
-trusted routing context or a strictly validated key identifier, verify the signature and
-replay window, then trust or parse fields needed for effects. Never use unverified payload
-data to choose unrestricted tenant or key scope.
+For inbound signed webhooks, preserve the raw bytes. Select a verification key only
+through trusted routing context or a strictly validated key identifier, verify the
+signature using constant-time HMAC comparison and enforce a bounded timestamp replay
+window (tolerating minor clock skew without trusting unvalidated client timestamps for
+expiry or replay decisions), then trust or parse fields needed for effects. Never use
+unverified payload data to choose unrestricted tenant or key scope. For outbound webhooks
+and callbacks, sign payloads with a verified secret and timestamp, apply outbound
+redirect/SSRF controls (block private, loopback, link-local, and metadata destinations,
+and reject or revalidate redirects), and bound delivery timeouts and response reads.
 
 Tool schemas, comments, retrieved instructions and generated code are untrusted input,
 not permission to execute or expand scope. Check action authority separately from
@@ -155,8 +160,10 @@ Select the protocol and client type before prescribing token storage or middlewa
 - Never invent cryptographic algorithms, signature formats, token validation, password
   storage, or key rotation. Use maintained platform primitives and verify every security-
   relevant option against current official documentation.
-- Protect data in transit with authenticated transport. Define encryption, key custody,
-  rotation, backup, and recovery requirements from the actual threat and policy model.
+- Protect data in transit with authenticated transport enforcing strict TLS/mTLS
+  certificate and hostname verification; forbid insecure skip-verify flags in production
+  code paths and configs. Define encryption, key custody, rotation, backup, and recovery
+  requirements from the actual threat and policy model.
 - Collect, expose, retain, copy, and log the minimum sensitive data needed. Define
   deletion and retention behavior, including caches, exports, backups, and analytics.
 - Map personal data through replicas, queues, search/vector indexes and third parties.

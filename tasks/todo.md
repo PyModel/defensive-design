@@ -1,4 +1,59 @@
-# Defensive Design 1.6.1 completion ledger (unreleased)
+# Defensive Design 1.7.0 work ledger (unreleased)
+
+## 1.7.0 reliability audit integration (unreleased)
+
+Base commit: `main@2b2c699076fc39e3aec8e13fe0f3a77b50ff78e1`.
+Scope: integrate the exhaustive, read-only five-pillar codebase reliability audit workflow
+and call-site wiring verification into `defensive-design` `1.7.0` while preserving the
+12 KiB core budget, existing public surface, and immutable `evals/results/1.6.1/` archive.
+Historical records below retain their original status and are not current verification
+evidence for `1.7.0`.
+
+### Completed integration items
+
+- [x] Added `skills/defensive-design/references/reliability-audit.md` covering strict
+  read-only operating rules, boundary discovery, five-pillar checklist, `file:line`
+  citation and `N/A` discipline, `Verified` / `Partial / Bypassed` / `Missing` / `N/A`
+  coverage matrix, ranked `P0`–`P3` failure scenarios, and prioritized remediation roadmap.
+- [x] Updated `skills/defensive-design/SKILL.md` (`metadata.version: "1.7.0"`), core
+  call-site wiring verification rule, refined trigger description, and direct routing link
+  within the 12 KiB core budget; aligned `skills/defensive-design/assets/assessment-template.md`
+  severity tiers with `P0`–`P3`.
+- [x] Closed complementary outbound, connection-pooling, throttling, bulkhead, leak,
+  panic-isolation, poison-row, out-of-order/resurrected event, monotonic-state,
+  webhook/TLS, typed-error, RFC 9457/7807 ingress-middleware, anti-corruption-layer,
+  fail-closed billing/compliance, and observability gaps across sibling references
+  (`defensive-checklists.md`, `secure-coding-overlay.md`, `code-level-design.md`,
+  `interface-contracts.md`, and `sources.md`) without adding unverified external URLs.
+- [x] Added 6 paired evaluation cases (`test-101` through `test-106`; 4 positive, 2 negative)
+  and 2 cross-cutting graders to `evals/defensive-design.prompts.csv` and
+  `evals/behavior-rubric.md` (total: 106 cases, 82 positive, 24 negative; 22.6% negative).
+- [x] Pinned `references/reliability-audit.md` in `tests/test_public_surface.py` and updated
+  `README.md`, `CHANGELOG.md`, `AGENTS.md`, and `tasks/todo.md`.
+
+### Verification record
+
+Environment: Python 3.12.14 (`uv` venv installed with `--require-hashes -r requirements-dev.txt`), branch `feat/reliability-audit-integration` from `main@2b2c699076fc39e3aec8e13fe0f3a77b50ff78e1`. Core size: `12,101` bytes / `1,401` words / `191` lines (within 12 KiB budget).
+
+| Check | Status | Scope / notes |
+|---|---|---|
+| `python scripts/validate_skill.py` | `verified`, passed | Package metadata, 12 KiB core budget, reachability, local links, CHANGELOG, 106-case eval corpus/rubric parity |
+| `python scripts/verify_reference.py` | `verified`, 60 passed | Deterministic illustrative HTTP example |
+| `python -m unittest discover -s tests -v` | `verified`, 114 passed | Full unit suite including `test_public_surface.py` (`PUBLIC_PATHS` and 106-case README counts) |
+| `python scripts/mutation_check.py` | `verified`, 18/18 killed | Targeted HTTP defensive-control mutants |
+| `python -m ruff check scripts skills tests` | `verified`, passed | Maintained Python lint |
+| `python -m mypy scripts tests` | `verified`, passed (12 files) | Scripts and tests type check |
+| `python -m mypy --strict skills/defensive-design/references` | `verified`, passed (1 file) | Strict typing on illustrative HTTP reference |
+| `python -m compileall -q scripts skills tests` | `verified`, passed | Bytecode compilation |
+| `git diff --check` | `verified`, passed | Whitespace and patch hygiene across full diff |
+| Archived `1.6.1` evidence validation (`scripts/evaluate_skill.py report` + `cmp`) | `verified`, exact match | Confirms immutable historical archive remained untouched and reproducible |
+| Independent read-only adversarial diff review | `verified`, 8 findings fixed and rechecked | Resolved source attribution (`sources.md`), unwinding/abort lock semantics (`code-level-design.md`), `test-102` prompt/rubric parity, `test-101`/`test-104` text-only rubric qualification, static vs runtime `SKILL.md` evidence states, transient-fault caveat, bounded response-body drain, and pooling checklist placement |
+| Fresh 1.7.0 model behavioral evaluation | `reasoned_not_run` | Separate from offline package checks; historical 1.6.1 captures remain scoped to 1.6.1 |
+| `python -m scripts.check_links --budget 90 --json report.json` | `reasoned_not_run` | Network-dependent weekly CI sweep; no new external URLs added in 1.7.0 |
+
+---
+
+## Historical 1.6.2 and prior records (not current instructions, status or evidence)
 
 ## 1.6.2 maintenance fix
 

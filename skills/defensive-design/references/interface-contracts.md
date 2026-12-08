@@ -29,24 +29,30 @@ explicitly null, empty, zero and default values differ. Use an explicit patch co
 ## Preserve command and result semantics
 
 - Give commands stable business intent and distinguish acceptance from completion.
-  Keep the [failure taxonomy](failure-taxonomy.md) through adapters and gateways.
+  Translate external vendor models through an anti-corruption layer (ACL) or adapter
+  boundary so third-party schemas and quirks do not leak directly into core domain types,
+  and preserve the [failure taxonomy](failure-taxonomy.md) across adapters and gateways.
 - Bind repeatable writes to a scoped identity and canonical request. Reject reuse for
   different intent; serialize concurrent duplicates and define pending, completed,
   expired and unknown states. An idempotency record needs retention consistent with
   the client's retry/replay window. Short deduplication TTLs must not permit an old
   payment or destructive request to become a new effect.
-- Prevent lost updates with an atomic expected-version write where the contract needs
-  it. HTTP `If-Match` uses strong entity-tag comparison; comparing in application memory
-  and then saving unconditionally leaves the race. Version checks and idempotency
-  solve different problems and do not replace each other.
+- Prevent lost updates and state regression with atomic expected-version writes (such as
+  HTTP `If-Match` / `ETag` optimistic concurrency checks) or monotonic state/version
+  ranks where the contract needs them. HTTP `If-Match` uses strong entity-tag comparison;
+  comparing in application memory and then saving unconditionally leaves the race.
+  Version checks and idempotency solve different problems and do not replace each other.
 - Define atomic versus partial bulk semantics. Return stable item identities and
   recoverable per-item outcomes without leaking unauthorized existence. Retrying the
   whole batch must not duplicate successful items. Bound batch size and work.
 - Bound filtering, sorting, pagination and expensive traversals. Validate cursor scope,
   ordering and version; describe snapshot or live-view semantics. A page token is not
   authority. See [code-level design](code-level-design.md) for mutable-list traversal.
-- Keep public failures stable and actionable. Preserve causes internally; return no
-  stack traces, credentials, sensitive payloads or raw dependency messages.
+- Keep public failures stable and actionable. Enforce global ingress error middleware
+  that converts unhandled errors into standardized, sanitized payloads (for example
+  RFC 9457/7807 Problem Details) while preserving internal causes for diagnosis; never
+  leak stack traces, SQL errors, credentials, sensitive payloads, or raw dependency
+  messages.
 
 ## Represent asynchronous work honestly
 
@@ -92,7 +98,9 @@ Distinguish a past fact from a command requesting an action. Do not embed creden
 unnecessary personal data into long-retained events.
 
 Define deduplication scope, retention, ordering/partition assumptions and the source of
-truth for missed or out-of-order events. A unique event ID does not deduplicate two
+truth for missed, out-of-order, or resurrected events — explicitly handling an update or
+capture arriving before create, a stale update arriving after delete, or replayed old
+state attempting to overwrite newer state. A unique event ID does not deduplicate two
 different events that request the same business effect; enforce that invariant too.
 Timestamps alone do not prove causal order across hosts.
 

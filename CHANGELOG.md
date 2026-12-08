@@ -1,5 +1,58 @@
 # Changelog
 
+## 1.7.0 - unreleased
+
+### Added
+
+- `references/reliability-audit.md`: exhaustive read-only five-pillar codebase
+  reliability audit workflow covering error handling, retry logic, edge cases,
+  outbound/egress hardening, and resilient design, with boundary discovery,
+  actual call-site wiring verification, `file:line` citation rules, `N/A`
+  proportionality discipline, `Verified` / `Partial / Bypassed` / `Missing` / `N/A`
+  coverage matrix, ranked `P0`–`P3` failure scenarios, and a prioritized remediation
+  roadmap.
+- Six paired evaluation corpus and rubric cases (`test-101` through `test-106`:
+  4 positive covering exhaustive five-pillar audits, bypassed HTTP wrapper wiring,
+  worker panic/poison-row/out-of-order/bulkhead/trace failures, and offline CLI
+  `N/A` proportionality; 2 negative for a short conceptual question and a local
+  rename), bringing the corpus to 106 cases (82 positive, 24 negative) plus two
+  cross-cutting wiring and audit-evidence graders.
+- Pinned `references/reliability-audit.md` in `tests/test_public_surface.py`.
+
+### Changed
+
+- `SKILL.md`: bumped `metadata.version` to `1.7.0`, added direct routing to
+  `references/reliability-audit.md`, refined trigger description for reliability
+  audits and outbound/egress while keeping negative-trigger guardrails, and added
+  the core call-site wiring verification rule within the 12 KiB core budget.
+- Sibling references (`references/defensive-checklists.md`,
+  `references/secure-coding-overlay.md`, `references/code-level-design.md`,
+  `references/interface-contracts.md`, and `references/sources.md`): closed gaps
+  across DNS/response-header timeouts, singleton connection pooling, client-side
+  outbound throttling, bulkhead isolation, response-body/FD leak cleanup,
+  panic/crash isolation without wedged locks, unparseable DB rows as poison pills,
+  out-of-order/resurrected events, monotonic state/version ranks, constant-time
+  webhook HMAC and outbound webhook/TLS verification, typed errors, RFC 9457/7807
+  ingress error middleware, anti-corruption layer boundaries, explicit fail-closed
+  billing/compliance vs fail-open enrichment, and trace/correlation/tail-latency
+  observability, anchored to existing primary sources with no new external URLs.
+- `assets/assessment-template.md`: aligned severity tiers with `P0 Critical`,
+  `P1 High`, `P2 Medium`, and `P3 Low`, and linked exhaustive read-only codebase
+  reliability audits to `references/reliability-audit.md`.
+- Updated `README.md`, `AGENTS.md`, and `tasks/todo.md` to document the new
+  reference, updated 106-case corpus count, and 1.7.0 verification scope.
+
+### Compatibility and evidence
+
+The skill name, all 14 prior packaged paths, `FetchStatus` result types, HTTP
+reference example behavior, dependency locks, and protected CI check names are
+preserved, with `references/reliability-audit.md` added to the pinned public
+surface. The core `SKILL.md` stays within the 12 KiB maintenance budget and no
+application migration is introduced. Offline package, unit, mutation, lint, and
+type checks are distinct from model behavioral verification: no fresh 1.7.0 model
+evaluation is claimed, and historical 1.6.1 efficiency and behavioral captures
+remain scoped to `1.6.1`.
+
 ## 1.6.2 - unreleased
 
 ### Fixed

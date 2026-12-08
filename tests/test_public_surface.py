@@ -22,6 +22,7 @@ PUBLIC_PATHS = {
     "references/defensive-checklists.md",
     "references/failure-taxonomy.md",
     "references/interface-contracts.md",
+    "references/reliability-audit.md",
     "references/resilient_http_example.py",
     "references/secure-coding-overlay.md",
     "references/sources.md",

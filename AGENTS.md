@@ -11,8 +11,11 @@ Only `skills/defensive-design/` is installed; installers copy that whole directo
 - `skills/defensive-design/SKILL.md`: trigger, workflow, invariants, routing, version.
 - `skills/defensive-design/references/`: on-demand reasoning adapters and the HTTP example.
   `architecture-decisions.md` owns selection and boundaries; `interface-contracts.md`
-  owns API/event/data/client contracts; `verification-and-chaos.md` owns rollout and
-  recovery evidence. Keep their scopes complementary and route each from the core.
+  owns API/event/data/client contracts; `reliability-audit.md` owns exhaustive read-only
+  five-pillar codebase reliability audits, call-site wiring verification, coverage
+  scoring, and prioritized remediation reporting; `verification-and-chaos.md` owns
+  rollout and recovery evidence. Keep their scopes complementary and route each from
+  the core.
 - `skills/defensive-design/assets/`: optional assessment template.
 - `skills/defensive-design/agents/`: optional host adapter; the core must not depend on it.
 - `skills/defensive-design/LICENSE`: identical copy of the root LICENSE.

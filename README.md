@@ -10,8 +10,9 @@ and agents without prescribing their implementation stack.
 
 It combines the responsibilities of a **Senior Software Architect, Staff Engineer and
 Engineering Manager**: choose justified boundaries, enforce contracts, verify failure
-paths, and make delivery and operational ownership explicit. Version **1.6.1** makes that workflow smaller and measurable: a task-first core,
-on-demand architecture/security/operations references, reproducible behavior evidence,
+paths, and make delivery and operational ownership explicit. Version **1.7.0** keeps that workflow within a 12 KiB task-first core and adds an on-demand
+five-pillar read-only codebase reliability audit with call-site wiring verification,
+alongside architecture/security/operations references, reproducible behavior evidence,
 implementation fixtures and bounded maintenance tooling. It preserves the portable
 skill name and existing reference paths.
 
@@ -39,6 +40,7 @@ Example requests:
 
 ```text
 Use $defensive-design to review this code. Report findings only; do not edit.
+Use $defensive-design to run a read-only five-pillar codebase reliability audit and verify actual call-site wiring.
 Use $defensive-design to design safe recovery without changing our architecture.
 Use $defensive-design to compare architecture options against our workload, team and production constraints.
 Use $defensive-design to implement this fix and its regression tests. Do not deploy.
@@ -74,6 +76,7 @@ Consequence determines depth; a critical pure calculation does not thereby need 
 | [Assessment template](skills/defensive-design/assets/assessment-template.md) | Optional findings, implementation slices, evidence, migration and rollback record |
 | [Failure taxonomy](skills/defensive-design/references/failure-taxonomy.md) | Multi-axis result/cause/effect model and repeat-safety decision |
 | [Defensive checklists](skills/defensive-design/references/defensive-checklists.md) | Controls selected by actual failure surfaces |
+| [Reliability audit](skills/defensive-design/references/reliability-audit.md) | Read-only five-pillar codebase reliability audit, call-site wiring verification, coverage matrix and P0–P3 remediation roadmap |
 | [Security overlay](skills/defensive-design/references/secure-coding-overlay.md) | Trust boundaries, sinks, authority, data and build security |
 | [Verification and rollout](skills/defensive-design/references/verification-and-chaos.md) | Failure-path test catalogue, signals, permission-gated fault injection and recovery |
 | [Primary sources](skills/defensive-design/references/sources.md) | Reviewed rationale and applicability limits |
@@ -144,9 +147,10 @@ with bounded child processes and explicit verified/broken/unverified outcomes; e
 means no proven dead links. It is not required because it depends on other sites. Report
 vulnerabilities as described in [SECURITY.md](SECURITY.md).
 
-The corpus has **100 cases: 78 positive, 22 negative**, including architecture selection,
-API/event evolution, identity and build boundaries, durable recovery, and Go, Rust,
-TypeScript, Java, C, Python and Kubernetes code-level cases. CI checks its structure, not agent
+The corpus has **106 cases: 82 positive, 24 negative**, including five-pillar read-only
+reliability audits, architecture selection, API/event evolution, identity and build
+boundaries, durable recovery, and Go, Rust, TypeScript, Java, C, Python and Kubernetes
+code-level cases. CI checks its structure, not agent
 quality. The [evaluation guide](evals/README.md) includes executable implementation
 fixtures, a model-independent evidence harness, complete captured answers, independent
 grades, trigger decisions and a no-skill comparison. It states the evaluated host and
@@ -185,6 +189,17 @@ python -m unittest discover -s /absolute/repository/tests -t /absolute/repositor
 ```
 
 ## Upgrade and rollback
+
+Version 1.7.0 preserves all previous package paths, `FetchStatus` result types, and
+protected CI check names. It adds the on-demand `references/reliability-audit.md`
+five-pillar read-only audit workflow, strengthens core call-site wiring verification
+within the 12 KiB budget, closes outbound, panic-isolation, anti-corruption-layer,
+monotonic-state, and observability gaps in sibling references, aligns
+`assets/assessment-template.md` severities with `P0`–`P3`, and adds six paired
+evaluation cases (bringing the corpus to 106 cases). No application schema or
+infrastructure migration is introduced, and this revision does not claim a fresh
+1.7.0 model behavioral evaluation; the 1.6.1 efficiency and behavior records remain
+scoped to 1.6.1.
 
 Version 1.6.2 preserves package paths, result types, and CI check names. The HTTP
 reference now rejects HTTPX authentication flows before I/O. Use a static
